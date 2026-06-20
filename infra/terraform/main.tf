@@ -34,7 +34,9 @@ terraform {
 
 # ── Variables ─────────────────────────────────────────────────────────────────
 
-variable "anthropic_api_key"   { sensitive = true }
+variable "llm_provider"        { default = "gemini" }   # "gemini" or "anthropic"
+variable "gemini_api_key"      { sensitive = true; default = "" }
+variable "anthropic_api_key"   { sensitive = true; default = "" }
 variable "api_key_hashes"      { sensitive = true; default = "" }
 variable "cloudflare_zone_id"  {}
 variable "domain"              { default = "lecturerag.yourdomain.com" }
@@ -57,7 +59,9 @@ resource "render_web_service" "app" {
   }
 
   env_vars = {
-    ANTHROPIC_API_KEY = { value = var.anthropic_api_key,  is_secret = true }
+    LLM_PROVIDER      = { value = var.llm_provider }
+    GEMINI_API_KEY    = { value = var.gemini_api_key,      is_secret = true }
+    ANTHROPIC_API_KEY = { value = var.anthropic_api_key,   is_secret = true }
     API_KEY_HASHES    = { value = var.api_key_hashes,      is_secret = true }
     AUTH_MODE         = { value = "api_key" }
     STORAGE_BACKEND   = { value = "s3" }

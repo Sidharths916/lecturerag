@@ -5,11 +5,13 @@ Layer 13 — Availability & Recovery.
 /api/ready    — readiness:  "can I serve traffic?" (checks deps)
 /api/metrics  — internal counters (Prometheus text format)
 
-Circuit breaker wraps the Anthropic LLM client so a flaky API doesn't
-cascade into total failure — falls back gracefully.
+A CircuitBreaker class is defined below to wrap the active LLM provider
+(Gemini by default, Anthropic optionally) so a flaky API doesn't cascade
+into total failure. Note: as of this version it is defined but not yet
+called from the live request path — see docs/infrastructure-architecture.md
+for the full list of components in this state.
 """
 
-import os
 import time
 import asyncio
 from enum import Enum
@@ -66,10 +68,19 @@ async def readiness():
     except Exception as e:
         checks["chromadb"] = f"error: {e}"; status = 503
 
-    # 4. Anthropic API key present (not validated — would cost money)
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
-    checks["anthropic_key"] = "present" if api_key.startswith("sk-") else "missing"
-    if not api_key.startswith("sk-"):
+    # 4. LLM provider key present (not validated — would cost a real API call)
+    from backend.config import get_settings
+    settings = get_settings()
+    provider = settings.llm_provider.strip().lower()
+    if provider == "anthropic":
+        key_present = settings.anthropic_api_key.startswith("sk-")
+        checks["llm_provider"] = "anthropic"
+        checks["anthropic_key"] = "present" if key_present else "missing"
+    else:
+        key_present = bool(settings.gemini_api_key)
+        checks["llm_provider"] = "gemini"
+        checks["gemini_key"] = "present" if key_present else "missing"
+    if not key_present:
         status = 503
 
     return JSONResponse({"status": "ok" if status == 200 else "degraded", "checks": checks}, status_code=status)
@@ -162,5 +173,8 @@ class CircuitBreaker:
 
 
 # ── Singleton circuit breakers ────────────────────────────────────────────────
-anthropic_cb = CircuitBreaker("anthropic", failure_threshold=5, recovery_timeout=60.0)
-chroma_cb    = CircuitBreaker("chromadb",  failure_threshold=3, recovery_timeout=30.0)
+# Named generically since the active LLM provider is now configurable
+# (see backend/services/llm_client.py) — this breaker wraps whichever
+# provider is selected via LLM_PROVIDER, not Anthropic specifically.
+llm_cb    = CircuitBreaker("llm_provider", failure_threshold=5, recovery_timeout=60.0)
+chroma_cb = CircuitBreaker("chromadb",     failure_threshold=3, recovery_timeout=30.0)

@@ -5,8 +5,12 @@ services:
     dockerfilePath: ./Dockerfile
     plan: free
     envVars:
+      - key: LLM_PROVIDER
+        value: gemini          # set to "anthropic" to use Claude instead
+      - key: GEMINI_API_KEY
+        sync: false          # set manually in Render dashboard — free tier at aistudio.google.com/apikey
       - key: ANTHROPIC_API_KEY
-        sync: false          # set manually in Render dashboard
+        sync: false          # only required if LLM_PROVIDER=anthropic
       - key: WHISPER_MODEL
         value: base
       - key: CHUNK_WINDOW_SEC
