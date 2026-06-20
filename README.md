@@ -1,8 +1,8 @@
 # LectureRAG
 
-**A retrieval-augmented Q&A system over lecture video, with every answer cited to an exact timestamp.**
+**RAG over lecture video — every answer cited to a timestamp.**
 
-Upload a lecture (YouTube URL or file). LectureRAG transcribes it, extracts visual keyframes at scene changes, indexes the content in a vector database, generates a structured summary, and answers questions about the lecture — with each claim grounded to a specific `[MM:SS]` moment in the source video, not the model's general knowledge.
+Give it a lecture (YouTube URL or a file upload). It transcribes the audio, pulls keyframes at scene changes, indexes everything in a vector DB, generates a summary, and answers questions about the content — with each claim pointing back to a `[MM:SS]` moment in the source video instead of the model just riffing from its own knowledge.
 
 ```mermaid
 flowchart LR
@@ -20,38 +20,38 @@ flowchart LR
     style H fill:#e8f0fe,stroke:#4285f4
 ```
 
-*(This is the simplified version for the README. The [actual execution order](docs/diagrams/pipeline-architecture.md#why-this-order-not-a-cleaner-one) transcribes before extracting keyframes, not after — see the linked diagram for why, and the full docs below for the reasoning behind every stage.)*
+*(Simplified for the README — the [actual pipeline](docs/diagrams/pipeline-architecture.md#why-this-order-not-a-cleaner-one) transcribes before extracting keyframes, not after. See the linked diagram for why.)*
 
 ---
 
-## Why this project exists
+## Why
 
-Most "chat with your video" demos either dump the entire transcript into a long context window (works until it doesn't scale) or retrieve content with no way to verify where an answer came from. LectureRAG was built to solve a narrower, more honest problem: **can a system answer questions about a lecture and make every claim independently checkable** — click a citation, see the moment in the video it came from?
+Most "chat with your video" demos either stuff the whole transcript into a long context window (fine until it isn't) or do retrieval with no way to check where an answer actually came from. The thing I wanted to get right here: every answer should be checkable — click a citation, land on the moment in the video it's grounded in.
 
-The build also doubles as a deliberate exercise in *not* overclaiming. The documentation in [`docs/`](docs/) is written to distinguish, explicitly, between what's implemented and load-bearing in the live request path versus what's built but not yet wired in (e.g. circuit breakers and caching exist as real code, but aren't called from the request path yet — see [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) for the full list). The evaluation framework is similarly explicit that two of its three metrics are word-overlap heuristics, not LLM-graded scores (see [`docs/evaluation-framework.md`](docs/evaluation-framework.md)).
+Docs in [`docs/`](docs/) try to be specific about what's actually live vs. what's built but not wired in yet — e.g. circuit breakers and caching exist as real code but aren't called from the request path (see [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md)). Same with eval: two of the three metrics are word-overlap heuristics, not LLM-graded scores ([`docs/evaluation-framework.md`](docs/evaluation-framework.md)).
 
-## What this demonstrates
+## What's in here
 
 | Area | Where to look |
 |---|---|
-| **RAG system design** — chunking strategy, embedding choice, grounding-constrained prompting, retrieval-confidence scoring | [`docs/rag-architecture.md`](docs/rag-architecture.md) |
-| **Vector databases** — ChromaDB collection design, per-job isolation tradeoffs, persistence caveats | [`docs/vector-database-workflow.md`](docs/vector-database-workflow.md) |
-| **FastAPI backend engineering** — middleware stack, async pipeline orchestration, singleton lifecycle management | [`backend/main.py`](backend/main.py), [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) |
-| **LLM integration** — provider-agnostic abstraction (Gemini default, Claude optional) for both structured summarization and grounded Q&A, system-prompt-enforced output contracts | [`backend/services/llm_client.py`](backend/services/llm_client.py) |
-| **Evaluation systems** — a real eval harness with a 50-question hand-written test set across 3 public lectures, honest about which metrics are heuristic vs. standard | [`docs/evaluation-framework.md`](docs/evaluation-framework.md) |
-| **Production engineering** — Docker, Terraform, GitHub Actions CI/CD, nginx reverse proxy with caching/rate limiting, structured logging | [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) |
+| RAG design — chunking, embeddings, grounding-constrained prompting, retrieval-confidence scoring | [`docs/rag-architecture.md`](docs/rag-architecture.md) |
+| Vector DB — ChromaDB collection design, per-job isolation, persistence caveats | [`docs/vector-database-workflow.md`](docs/vector-database-workflow.md) |
+| FastAPI backend — middleware stack, async pipeline orchestration, singleton lifecycle | [`backend/main.py`](backend/main.py), [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) |
+| LLM integration — provider-agnostic layer (Gemini default, Claude optional), enforced output schema | [`backend/services/llm_client.py`](backend/services/llm_client.py) |
+| Eval — 50 hand-written questions across 3 public lectures | [`docs/evaluation-framework.md`](docs/evaluation-framework.md) |
+| Infra — Docker, Terraform, GitHub Actions, nginx reverse proxy with caching/rate limiting | [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) |
 
-## Full documentation
+## Docs
 
 | Doc | Covers |
 |---|---|
-| [`docs/diagrams/pipeline-architecture.md`](docs/diagrams/pipeline-architecture.md) | End-to-end Mermaid diagram, matching actual code execution order |
-| [`docs/rag-architecture.md`](docs/rag-architecture.md) | Why RAG over long-context, the grounding constraint, confidence scoring |
+| [`docs/diagrams/pipeline-architecture.md`](docs/diagrams/pipeline-architecture.md) | Full pipeline diagram, matches actual execution order |
+| [`docs/rag-architecture.md`](docs/rag-architecture.md) | Why RAG over long-context, grounding constraint, confidence scoring |
 | [`docs/transcription-pipeline.md`](docs/transcription-pipeline.md) | faster-whisper, VAD filtering, model-size tradeoffs |
 | [`docs/vector-database-workflow.md`](docs/vector-database-workflow.md) | Chunking strategy, embedding model, ChromaDB collection design |
-| [`docs/retrieval-process.md`](docs/retrieval-process.md) | Request-time Q&A sequence, what's wired in vs. defined-but-dormant |
-| [`docs/evaluation-framework.md`](docs/evaluation-framework.md) | ROUGE-L (real) vs. faithfulness/relevancy (heuristic proxies) |
-| [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) | Middleware, deployment, CI/CD, live-vs-dormant component map |
+| [`docs/retrieval-process.md`](docs/retrieval-process.md) | Request-time Q&A flow, what's wired in vs. dormant |
+| [`docs/evaluation-framework.md`](docs/evaluation-framework.md) | ROUGE-L (real) vs. faithfulness/relevancy (heuristic) |
+| [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md) | Middleware, deployment, CI/CD, live-vs-dormant map |
 
 ---
 
@@ -62,17 +62,17 @@ git clone https://github.com/Sidharths916/lecturerag
 cd lecturerag
 cp .env.example .env
 # Edit .env — get a free Gemini key at https://aistudio.google.com/apikey
-# and set GEMINI_API_KEY=AIza...  (this is the default provider, no cost)
+# and set GEMINI_API_KEY=AIza...  (default provider, no cost)
 pip install -r requirements.txt
 uvicorn backend.main:app --reload --port 8000
 # open http://localhost:8000
 ```
 
-Requires Python 3.11+ and `ffmpeg`/`ffprobe` on PATH. (Python 3.14 will currently fail to build some dependencies from source — 3.11–3.13 is the tested range.)
+Needs Python 3.11+ and `ffmpeg`/`ffprobe` on PATH. Python 3.14 currently breaks on some dependency builds — stick to 3.11–3.13.
 
-### Choosing an LLM provider
+### Picking an LLM provider
 
-The default is **Gemini** (`gemini-2.0-flash`), specifically because it has a genuine free tier — this project should be runnable by anyone who clones it, not just people with a paid Claude API key. If you do have a Claude key and prefer it:
+Default is **Gemini** (`gemini-2.0-flash`), mainly because it has a real free tier — anyone cloning this should be able to run it without a paid API key. If you'd rather use Claude:
 
 ```bash
 # In .env:
@@ -80,31 +80,31 @@ LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-Both providers are held to the same grounding constraints, citation format, and response schema — see [`docs/rag-architecture.md`](docs/rag-architecture.md#provider-abstraction-gemini-by-default) for how that's enforced in code, not just in this README.
+Both providers go through the same grounding constraints, citation format, and response schema — enforced in code, see [`docs/rag-architecture.md`](docs/rag-architecture.md#provider-abstraction-gemini-by-default).
 
-## Run tests
+## Tests
 
 ```bash
 pytest tests/ -v
 ```
 
-18 unit tests covering the chunker, all three eval metrics, the rate limiter, the cache, and circuit breaker state transitions.
+18 unit tests — chunker, all three eval metrics, rate limiter, cache, circuit breaker state transitions.
 
-## Run the evaluation suite
+## Eval suite
 
 ```bash
-# Full suite — 3 lectures, 50 questions (costs real API calls — free under Gemini's free tier, billed under Claude)
+# Full run — 3 lectures, 50 questions (real API calls — free on Gemini, billed on Claude)
 python -m eval.run_evals --base-url http://localhost:8000
 
-# Smoke test — 1 lecture only
+# Smoke test — 1 lecture
 python -m eval.run_evals --base-url http://localhost:8000 --max-lectures 1
 ```
 
-Results write to `eval/results/summary.json`. **As of this snapshot, the suite has not yet been run against a live deployment** — the results file is a real placeholder (`n: 0`), not fabricated numbers. See [`docs/evaluation-framework.md`](docs/evaluation-framework.md) for exactly what each metric measures.
+Writes to `eval/results/summary.json`. Hasn't been run against a live deployment yet, so that file currently sits at `n: 0` — not faked numbers, just not run. Details on what each metric measures are in [`docs/evaluation-framework.md`](docs/evaluation-framework.md).
 
 ---
 
-## API surface
+## API
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -115,42 +115,40 @@ Results write to `eval/results/summary.json`. **As of this snapshot, the suite h
 | `POST` | `/api/ask/{job_id}` | Ask a question, get a cited answer |
 | `GET` | `/api/keyframe/{job_id}/{ts}` | Nearest keyframe image to a timestamp |
 | `GET` | `/api/health` | Liveness probe |
-| `GET` | `/api/ready` | Readiness probe (checks Whisper/embedder/ChromaDB/API key) |
-| `GET` | `/api/metrics` | Prometheus-format internal counters |
+| `GET` | `/api/ready` | Readiness probe (Whisper/embedder/ChromaDB/API key) |
+| `GET` | `/api/metrics` | Prometheus-format counters |
 
-Interactive docs at `/api/docs` once running.
+Interactive docs at `/api/docs` once it's running.
 
 ## Stack
 
 `FastAPI` · `faster-whisper` · `OpenCV` · `sentence-transformers` · `ChromaDB` · `Google Gemini` (default) / `Anthropic Claude` (optional) · `yt-dlp` · `Docker` · `Terraform` · `GitHub Actions` · `nginx`
 
-## Configuration
+## Config
 
 | Variable | Default | Notes |
 |---|---|---|
-| `LLM_PROVIDER` | `gemini` | `gemini` / `anthropic` — see [Choosing an LLM provider](#choosing-an-llm-provider) |
-| `GEMINI_API_KEY` | — | **Required if `LLM_PROVIDER=gemini`** (the default). Free tier: aistudio.google.com/apikey |
+| `LLM_PROVIDER` | `gemini` | `gemini` / `anthropic` |
+| `GEMINI_API_KEY` | — | Required if `LLM_PROVIDER=gemini` (default). Free tier: aistudio.google.com/apikey |
 | `ANTHROPIC_API_KEY` | — | Required only if `LLM_PROVIDER=anthropic` |
 | `WHISPER_MODEL` | `base` | `tiny` / `base` / `small` |
 | `CHUNK_WINDOW_SEC` | `30` | Transcript chunk size for indexing |
 | `CHUNK_OVERLAP_SEC` | `5` | Overlap between adjacent chunks |
 | `KEYFRAME_THRESHOLD` | `0.3` | Bhattacharyya distance threshold for scene-change detection |
 | `JOB_TTL_HOURS` | `2` | In-memory job metadata lifetime |
-| `AUTH_MODE` | `none` | `none` / `api_key` / `jwt` — *defined but not currently enforced by any route, see infra docs* |
-| `STORAGE_BACKEND` | `local` | `local` / `s3` — *defined but the pipeline currently writes directly to local disk* |
-| `CACHE_BACKEND` | `memory` | `memory` / `redis` — *defined but not currently called from any router* |
+| `AUTH_MODE` | `none` | `none` / `api_key` / `jwt` — defined, not enforced by any route yet |
+| `STORAGE_BACKEND` | `local` | `local` / `s3` — pipeline currently just writes to local disk |
+| `CACHE_BACKEND` | `memory` | `memory` / `redis` — defined, not called from any router yet |
 | `SENTRY_DSN` | — | Optional; enables error tracking if set |
 | `APP_ENV` | `development` | `development` / `production` |
 
 ## Known gaps
 
-Listed here directly rather than left for a reviewer to find:
-
-- **ChromaDB collections aren't cleaned up on job-TTL expiry.** Job *metadata* is purged after `JOB_TTL_HOURS`, but the corresponding vector collection is currently orphaned, not deleted — see [`docs/vector-database-workflow.md`](docs/vector-database-workflow.md#cleanup-tied-to-job-ttl-not-automatic).
-- **Circuit breakers, caching, and auth are implemented but not wired into the live request path.** Full breakdown in [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md#what-s-implemented-but-not-currently-wired-into-the-live-request-path).
-- **No retry/fallback if Whisper produces a low-confidence transcript** on the `tiny`/`base` models.
-- **No retrieval-quality metric** in the eval suite (e.g. precision@k) — only end-to-end answer quality is measured.
-- **The Terraform configuration is a design, not a verified deployment** — it has not been applied against a live account as part of this repo's history.
+- ChromaDB collections don't get cleaned up on job-TTL expiry. Job metadata is purged after `JOB_TTL_HOURS`, but the vector collection itself is orphaned, not deleted. ([details](docs/vector-database-workflow.md#cleanup-tied-to-job-ttl-not-automatic))
+- Circuit breakers, caching, and auth exist in code but aren't wired into the live request path. ([breakdown](docs/infrastructure-architecture.md#what-s-implemented-but-not-currently-wired-into-the-live-request-path))
+- No retry/fallback if Whisper produces a low-confidence transcript on `tiny`/`base`.
+- No retrieval-quality metric (precision@k) in eval — only end-to-end answer quality.
+- The Terraform config is a design, not a verified deployment — never applied against a live account.
 
 ## License
 
