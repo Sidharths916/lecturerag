@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LectureRAG — Grounded Q&A for Lecture Video</title>
+  <link rel="stylesheet" href="/static/css/main.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand">
+      <h1>LectureRAG</h1>
+      <span class="tag">v1.0</span>
+    </div>
+    <nav class="header-nav">
+      <a href="https://github.com/Sidharths916/lecturerag" target="_blank" rel="noopener">GitHub</a>
+      <a href="/api/health" target="_blank" rel="noopener">API</a>
+    </nav>
+  </header>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Hero -->
+    <div class="section" style="margin-bottom:2.5rem;">
+      <h2 style="font-size:1.45rem;font-weight:600;letter-spacing:-.02em;margin-bottom:.4rem;">
+        Grounded Q&amp;A over lecture video
+      </h2>
+      <p style="color:var(--ink-2);font-size:.88rem;max-width:560px;line-height:1.65;">
+        Transcribes with Whisper, extracts keyframes, indexes with ChromaDB, and
+        delivers structured summaries &amp; timestamped answers — every claim cites
+        the exact moment in the lecture.
+      </p>
+    </div>
+
+    <!-- ── Input card ───────────────────────────────────── -->
+    <div class="card input-area" style="margin-bottom:1.5rem;">
+      <div class="card-header">
+        <span class="card-title">Input</span>
+        <button class="btn btn-sm btn-outline" id="reset-btn">Reset</button>
+      </div>
+      <div class="card-body">
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="url">YouTube URL</button>
+          <button class="tab-btn" data-tab="file">Upload file</button>
+        </div>
+
+        <!-- URL tab -->
+        <div class="tab-panel active" id="tab-url">
+          <div class="field">
+            <label for="url-input">Video URL</label>
+            <input type="url" id="url-input"
+              placeholder="https://www.youtube.com/watch?v=…" />
+            <div class="field-hint">Supports YouTube, Vimeo, or any yt-dlp-compatible URL.</div>
+          </div>
+          <div class="field" style="max-width:200px;">
+            <label for="whisper-model">Whisper model</label>
+            <select id="whisper-model">
+              <option value="tiny">tiny  (fastest)</option>
+              <option value="base" selected>base  (recommended)</option>
+              <option value="small">small (most accurate)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" id="submit-url-btn" style="margin-top:.25rem;">
+            Analyze →
+          </button>
+        </div>
+
+        <!-- File tab -->
+        <div class="tab-panel" id="tab-file">
+          <div class="drop-zone" id="drop-zone" style="margin-bottom:1rem;">
+            <div class="drop-zone-icon">🎬</div>
+            <p>Drop a video here or <span class="browse-link" id="browse-link">browse</span></p>
+            <p class="file-types">MP4, MKV, MOV, AVI, WebM</p>
+            <input type="file" id="file-input" accept="video/*" style="display:none;" />
+          </div>
+          <div class="field" style="max-width:200px;">
+            <label for="whisper-model-file">Whisper model</label>
+            <select id="whisper-model-file">
+              <option value="tiny">tiny  (fastest)</option>
+              <option value="base" selected>base  (recommended)</option>
+              <option value="small">small (most accurate)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" id="submit-file-btn" disabled>
+            Analyze →
+          </button>
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+
+    <!-- ── Progress ─────────────────────────────────────── -->
+    <div id="progress-wrap" class="progress-wrap card" style="padding:1.1rem 1.25rem;margin-bottom:1.5rem;">
+      <div class="progress-bar-track"><div class="progress-bar-fill"></div></div>
+      <div class="progress-meta">
+        <span class="progress-stage" style="font-weight:500;">QUEUED</span>
+        <span class="progress-msg">Waiting…</span>
+      </div>
+      <div class="stage-steps" style="margin-top:.75rem;">
+        <div class="stage-step" data-stage="downloading">DOWNLOAD</div>
+        <div class="stage-step" data-stage="transcribing">TRANSCRIBE</div>
+        <div class="stage-step" data-stage="extracting">KEYFRAMES</div>
+        <div class="stage-step" data-stage="indexing">INDEX</div>
+        <div class="stage-step" data-stage="summarizing">SUMMARIZE</div>
+        <div class="stage-step" data-stage="ready">READY</div>
+      </div>
+    </div>
+
+    <!-- ── Results ──────────────────────────────────────── -->
+    <div id="results-area">
+
+      <div class="results-header">
+        <h2 class="results-title" id="results-title">Lecture</h2>
+        <a id="yt-link" class="btn btn-sm btn-outline" href="#" target="_blank"
+           rel="noopener" style="display:none;">▶ Watch on YouTube</a>
+      </div>
+
+      <!-- Summary -->
+      <div class="section-label">Summary</div>
+      <div class="card section" id="summary-card">
+        <div id="summary-body">
+          <div class="empty-state"><div class="empty-icon">📄</div><p>Loading summary…</p></div>
+        </div>
+      </div>
+
+      <!-- Q&A -->
+      <div class="section-label">Grounded Q&amp;A</div>
+      <div class="card section">
+        <div class="card-header">
+          <span class="card-title">Ask the lecture</span>
+          <span class="badge badge-info">RAG · timestamp-grounded</span>
+        </div>
+        <div class="card-body">
+          <div class="qa-form">
+            <input type="text" id="qa-input" placeholder="What does the lecturer say about…" disabled />
+            <button class="btn btn-primary" id="qa-submit-btn" disabled>Ask</button>
+          </div>
+          <div id="qa-history">
+            <div class="empty-state">
+              <div class="empty-icon">💬</div>
+              <p>Processing… Q&amp;A will be available when ready.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /results-area -->
+
+  </main>
+</div>
+
+<!-- ── Keyframe modal ──────────────────────────────────────── -->
+<div class="modal-backdrop" id="keyframe-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Keyframe</h3>
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    </div>
+    <img src="" alt="Keyframe" loading="lazy" />
+    <div class="modal-caption"></div>
+  </div>
+</div>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

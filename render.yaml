@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: lecturerag
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false          # set manually in Render dashboard
+      - key: WHISPER_MODEL
+        value: base
+      - key: CHUNK_WINDOW_SEC
+        value: "30"
+      - key: CHUNK_OVERLAP_SEC
+        value: "5"
+      - key: KEYFRAME_THRESHOLD
+        value: "0.3"
+      - key: JOB_TTL_HOURS
+        value: "2"
+      - key: CHROMA_DB_PATH
+        value: /tmp/lecturerag_chroma
+      - key: TMP_DIR
+        value: /tmp/lecturerag_jobs
+    healthCheckPath: /api/health

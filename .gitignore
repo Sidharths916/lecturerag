@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets — NEVER commit
+.env
+.env.local
+.env.production
+infra/terraform/prod.tfvars
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.backup
+
+# Runtime data
+/tmp/
+*.log
+
+# Frontend build
+frontend/dist/
+frontend/node_modules/
+*.map
+
+# Models & data (too large for git — use Git LFS or release assets)
+models/
+data/processed/
+data/drawings/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store

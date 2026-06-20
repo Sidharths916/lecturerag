@@ -1,0 +1,23 @@
+[
+  {
+    "id": "mit_ocw_6001",
+    "title": "MIT 6.001 Structure and Interpretation of Computer Programs",
+    "url": "https://www.youtube.com/watch?v=-J_xL4IGhJA",
+    "duration_approx_sec": 3360,
+    "topic": "introductory computer science"
+  },
+  {
+    "id": "stanford_ml_intro",
+    "title": "Stanford CS229 Machine Learning — Introduction",
+    "url": "https://www.youtube.com/watch?v=jGwO_UgTS7I",
+    "duration_approx_sec": 4440,
+    "topic": "machine learning fundamentals"
+  },
+  {
+    "id": "mit_18065_linalg",
+    "title": "MIT 18.065 Matrix Methods — Lecture 1",
+    "url": "https://www.youtube.com/watch?v=Cx5Z-OslNWE",
+    "duration_approx_sec": 2700,
+    "topic": "linear algebra"
+  }
+]

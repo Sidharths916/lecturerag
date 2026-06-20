@@ -1,0 +1,6 @@
+# Copy to prod.tfvars and fill in — NEVER commit prod.tfvars
+anthropic_api_key  = "sk-ant-..."
+api_key_hashes     = "sha256hexofkey1,sha256hexofkey2"
+cloudflare_zone_id = "your_cf_account_id"
+domain             = "lecturerag.yourdomain.com"
+render_api_key     = "rnd_..."

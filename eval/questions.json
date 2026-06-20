@@ -1,0 +1,302 @@
+[
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What analogy does the lecturer use to introduce the concept of abstraction?",
+    "reference_answer": "The lecturer uses the analogy of a black box, explaining that good abstraction hides internal details and exposes only the interface needed by the caller.",
+    "reference_timestamp_range": [0, 600]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "How does the lecturer define a procedure in Lisp?",
+    "reference_answer": "A procedure is defined using the 'define' keyword, binding a name to a lambda expression that specifies its formal parameters and body.",
+    "reference_timestamp_range": [300, 900]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What is the difference between applicative order and normal order evaluation?",
+    "reference_answer": "Applicative order evaluates arguments before passing them to a procedure; normal order delays evaluation until the value is actually needed.",
+    "reference_timestamp_range": [900, 1800]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What example does the lecturer use to illustrate recursion?",
+    "reference_answer": "The factorial function is used as the canonical example, demonstrating both recursive and iterative process formulations.",
+    "reference_timestamp_range": [600, 1500]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What does the lecturer say about the substitution model?",
+    "reference_answer": "The substitution model is presented as a mental model for evaluating expressions by replacing formal parameters with actual argument values.",
+    "reference_timestamp_range": [400, 1200]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "How does the lecturer contrast recursive and iterative processes?",
+    "reference_answer": "A recursive process builds a chain of deferred operations, while an iterative process maintains a fixed set of state variables, allowing tail-call optimization.",
+    "reference_timestamp_range": [1200, 2100]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What does the lecturer say about tree recursion?",
+    "reference_answer": "Tree recursion arises when a procedure calls itself more than once; the Fibonacci computation is given as the primary example.",
+    "reference_timestamp_range": [1500, 2400]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What is mentioned about higher-order procedures?",
+    "reference_answer": "Higher-order procedures take procedures as arguments or return them as values, enabling powerful abstractions such as summation templates.",
+    "reference_timestamp_range": [1800, 2700]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "How does the lecturer explain the importance of naming in programming?",
+    "reference_answer": "Naming is described as the fundamental act of controlling complexity; giving a computation a name allows it to be treated as a primitive.",
+    "reference_timestamp_range": [0, 500]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What tools does the lecturer say programmers use to manage complexity?",
+    "reference_answer": "Black-box abstraction, conventional interfaces, and metalinguistic abstraction are the three techniques mentioned.",
+    "reference_timestamp_range": [0, 360]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What does the lecturer say about special forms in Lisp?",
+    "reference_answer": "Special forms such as 'if', 'cond', and 'define' do not follow standard evaluation rules; they are handled specially by the interpreter.",
+    "reference_timestamp_range": [700, 1400]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "How is the concept of 'wishful thinking' described?",
+    "reference_answer": "Wishful thinking is a design strategy where you assume helper procedures exist and write the top-level solution first, then implement the helpers.",
+    "reference_timestamp_range": [1000, 1800]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What does the lecturer say about Ackermann's function?",
+    "reference_answer": "Ackermann's function is presented as an example of a doubly recursive procedure whose growth rate is extraordinarily fast.",
+    "reference_timestamp_range": [1600, 2500]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What is the role of the environment in evaluation?",
+    "reference_answer": "The environment provides the context in which expressions are evaluated, mapping names to their currently bound values.",
+    "reference_timestamp_range": [2000, 2800]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "How does the lecturer motivate the study of algorithms through counting steps?",
+    "reference_answer": "The lecturer uses order-of-growth notation to compare algorithms, arguing that the number of steps as a function of input size determines practical feasibility.",
+    "reference_timestamp_range": [2200, 3000]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What is explained about Euclid's algorithm?",
+    "reference_answer": "Euclid's GCD algorithm is presented as an example of a logarithmic-time process, showing how clever formulation reduces the number of steps dramatically.",
+    "reference_timestamp_range": [2400, 3200]
+  },
+  {
+    "lecture_id": "mit_ocw_6001",
+    "question": "What does the lecturer say about the cost of evaluating a combination?",
+    "reference_answer": "Evaluating a combination requires evaluating the operator and all operands, then applying the resulting procedure to the resulting arguments.",
+    "reference_timestamp_range": [200, 800]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "How does the lecturer introduce supervised learning?",
+    "reference_answer": "Supervised learning is introduced as the task of learning a mapping from inputs to outputs given a training set of labeled examples.",
+    "reference_timestamp_range": [0, 600]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What is the housing price example used to illustrate?",
+    "reference_answer": "The housing price dataset is used to illustrate regression, showing how to predict a continuous output variable from one or more input features.",
+    "reference_timestamp_range": [200, 900]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What does the lecturer say about the hypothesis function?",
+    "reference_answer": "The hypothesis h maps input features to a predicted output; for linear regression it is a linear combination of the input features with learned parameters.",
+    "reference_timestamp_range": [400, 1200]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "How is the cost function defined in the lecture?",
+    "reference_answer": "The cost function J measures the average squared difference between predicted and actual outputs over all training examples.",
+    "reference_timestamp_range": [600, 1500]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What is gradient descent and how is it described?",
+    "reference_answer": "Gradient descent is an iterative optimization algorithm that updates parameters in the direction of the negative gradient of the cost function.",
+    "reference_timestamp_range": [900, 1800]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What does the lecturer say about the learning rate alpha?",
+    "reference_answer": "Alpha controls the step size of each gradient descent update; too large causes divergence, too small causes slow convergence.",
+    "reference_timestamp_range": [1100, 2000]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "How does the lecturer distinguish between classification and regression?",
+    "reference_answer": "Regression predicts a continuous-valued output; classification predicts a discrete class label from a finite set.",
+    "reference_timestamp_range": [300, 800]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What is the normal equation mentioned in the lecture?",
+    "reference_answer": "The normal equation provides a closed-form solution to the linear regression optimization by setting the gradient to zero and solving analytically.",
+    "reference_timestamp_range": [1400, 2200]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What examples of unsupervised learning are given?",
+    "reference_answer": "Clustering and dimensionality reduction are given as examples; the cocktail party problem is used to motivate independent component analysis.",
+    "reference_timestamp_range": [500, 1300]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What does the lecturer say about feature selection?",
+    "reference_answer": "Feature selection is noted as an important practical step; the choice of features can have a larger impact on model performance than algorithm choice.",
+    "reference_timestamp_range": [1600, 2400]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "How is overfitting described in the lecture?",
+    "reference_answer": "Overfitting occurs when the model fits the training data too closely, capturing noise, and generalizes poorly to unseen examples.",
+    "reference_timestamp_range": [2000, 2800]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What does the lecturer say about the training / test split?",
+    "reference_answer": "A held-out test set is used to evaluate generalization; the model never sees test examples during training.",
+    "reference_timestamp_range": [2200, 3000]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What is the role of regularization according to the lecturer?",
+    "reference_answer": "Regularization adds a penalty term to the cost function that discourages large parameter values, reducing overfitting.",
+    "reference_timestamp_range": [2400, 3200]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "How does the lecturer motivate the use of matrix notation?",
+    "reference_answer": "Matrix notation allows batch computations over the entire training set in a single vectorized operation, enabling efficient implementation.",
+    "reference_timestamp_range": [1200, 2000]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What does the lecturer say about locally weighted regression?",
+    "reference_answer": "Locally weighted regression fits a low-bias model to each query point by weighting nearby training examples more heavily.",
+    "reference_timestamp_range": [2600, 3400]
+  },
+  {
+    "lecture_id": "stanford_ml_intro",
+    "question": "What is the Octave/MATLAB recommendation made in the lecture?",
+    "reference_answer": "The lecturer recommends prototyping machine learning algorithms in Octave or MATLAB before porting to a production language for efficiency.",
+    "reference_timestamp_range": [100, 500]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What is the first key idea the lecturer introduces about matrices?",
+    "reference_answer": "Matrices are introduced as linear transformations; multiplying a matrix by a vector produces a linear combination of the matrix columns.",
+    "reference_timestamp_range": [0, 600]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "How does the lecturer explain the column space of a matrix?",
+    "reference_answer": "The column space is the set of all vectors reachable as linear combinations of the columns; it represents all possible outputs of the linear map.",
+    "reference_timestamp_range": [400, 1200]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What does the lecturer say about the rank of a matrix?",
+    "reference_answer": "The rank is the dimension of the column space, equal to the number of linearly independent columns.",
+    "reference_timestamp_range": [600, 1400]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What is the null space and why does it matter?",
+    "reference_answer": "The null space contains all vectors mapped to zero by the matrix; its dimension equals the number of free variables in the system.",
+    "reference_timestamp_range": [800, 1600]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "How does the lecturer describe matrix factorization and why is it useful?",
+    "reference_answer": "Matrix factorization decomposes a matrix into simpler components revealing structure; A = CR is introduced as a rank-revealing factorization.",
+    "reference_timestamp_range": [1000, 1800]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What does the lecturer say about the four fundamental subspaces?",
+    "reference_answer": "Every matrix has four fundamental subspaces: column space, row space, null space, and left null space; they come in orthogonal pairs.",
+    "reference_timestamp_range": [1200, 2000]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "How is independence of column vectors explained?",
+    "reference_answer": "Columns are independent if no column is a linear combination of the others; equivalently, the only solution to Ax=0 is x=0.",
+    "reference_timestamp_range": [500, 1300]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What example is used to demonstrate a rank-1 matrix?",
+    "reference_answer": "A rank-1 matrix is constructed as the outer product of a column vector and a row vector, giving a matrix whose columns are all proportional.",
+    "reference_timestamp_range": [700, 1500]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What connection does the lecturer draw between deep learning and linear algebra?",
+    "reference_answer": "Deep neural networks are framed as sequences of linear transformations composed with nonlinearities; understanding matrix operations is therefore foundational.",
+    "reference_timestamp_range": [0, 400]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What is the rank-nullity theorem as presented in the lecture?",
+    "reference_answer": "The rank-nullity theorem states that rank plus nullity equals the number of columns, linking the dimensions of the column space and null space.",
+    "reference_timestamp_range": [1400, 2100]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "How does the lecturer motivate the study of eigenvalues?",
+    "reference_answer": "Eigenvalues capture how a matrix scales its eigenvectors; they determine stability in differential equations and convergence in iterative algorithms.",
+    "reference_timestamp_range": [1800, 2500]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What does the lecturer say about symmetric matrices?",
+    "reference_answer": "Symmetric matrices have real eigenvalues and orthogonal eigenvectors, making them particularly well-behaved for analysis and computation.",
+    "reference_timestamp_range": [2000, 2700]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "How is projection onto a subspace described?",
+    "reference_answer": "Projection finds the closest point in a subspace to a given vector; it minimizes the distance and is used in least-squares problems.",
+    "reference_timestamp_range": [1600, 2400]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What is the significance of the SVD according to the lecturer?",
+    "reference_answer": "The singular value decomposition gives the best low-rank approximation of a matrix and reveals the geometric structure of any linear map.",
+    "reference_timestamp_range": [2100, 2700]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What does the lecturer say about positive definite matrices?",
+    "reference_answer": "A positive definite matrix has all positive eigenvalues; it arises in optimization as the condition for a function to have a unique minimum.",
+    "reference_timestamp_range": [2300, 2700]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "How does the lecturer relate matrix multiplication to column combinations?",
+    "reference_answer": "Multiplying A by B is described column-by-column: each column of AB is a linear combination of columns of A using the corresponding column of B as coefficients.",
+    "reference_timestamp_range": [200, 900]
+  },
+  {
+    "lecture_id": "mit_18065_linalg",
+    "question": "What does the lecturer say is the most important factorization in mathematics?",
+    "reference_answer": "The SVD is described as the most important matrix factorization because it applies to every matrix and reveals its essential geometry.",
+    "reference_timestamp_range": [2000, 2700]
+  }
+]

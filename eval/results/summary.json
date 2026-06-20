@@ -1,0 +1,12 @@
+{
+  "note": "Run `python -m eval.run_evals` to populate this file with real scores.",
+  "eval_timestamp": null,
+  "n_lectures": 0,
+  "n_questions": 0,
+  "aggregate": {
+    "rouge_l_f1":        {"mean": null, "stdev": null, "n": 0},
+    "faithfulness":      {"mean": null, "stdev": null, "n": 0},
+    "answer_relevancy":  {"mean": null, "stdev": null, "n": 0}
+  },
+  "per_question": []
+}
