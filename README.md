@@ -62,15 +62,30 @@ git clone https://github.com/Sidharths916/lecturerag
 cd lecturerag
 cp .env.example .env
 # Edit .env — get a free Gemini key at https://aistudio.google.com/apikey
-# and set GEMINI_API_KEY=AIza...  (default provider, no cost)
-pip install -r requirements.txt
+# and set GEMINI_API_KEY=AIza...  (this is the default provider, no cost)
+pip install --require-hashes -r requirements.txt
 uvicorn backend.main:app --reload --port 8000
 # open http://localhost:8000
 ```
 
 Needs Python 3.11+ and `ffmpeg`/`ffprobe` on PATH. Python 3.14 currently breaks on some dependency builds — stick to 3.11–3.13.
 
-### Picking an LLM provider
+### Why `--require-hashes`
+
+`requirements.txt` is hash-pinned — every direct and transitive dependency (160 packages) is locked to an exact version and SHA-256 hash, generated with `pip-compile --generate-hashes`. `pip install --require-hashes` refuses to install anything whose downloaded bytes don't match, even if a malicious actor publishes a new release under an existing version number or a mirror serves tampered content. Given the ongoing Shai-Hulud-family supply-chain campaigns against PyPI (active as of mid-2026 — see [npm/PyPI threat tracking](https://socket.dev) for current status), this is treated as a baseline, not optional hardening.
+
+**Install size note**: this pulls in ~6-8GB on disk, mostly `torch` and its bundled CUDA libraries — a transitive dependency of `sentence-transformers` for the embedding model. None of this project's deployment targets have a GPU; PyTorch unfortunately no longer ships a separate CPU-only wheel for current Linux releases (verified directly while building this pin — see `requirements.in`'s header comment), so this is accepted as a known cost rather than something fixable with a different version pin alone.
+
+To add or upgrade a dependency, edit `requirements.in` (the unpinned source file) and regenerate:
+
+```bash
+pip install pip-tools
+pip-compile --allow-unsafe --generate-hashes requirements.in
+```
+
+Don't hand-edit `requirements.txt` directly — it's a generated artifact.
+
+### Choosing an LLM provider
 
 Default is **Gemini** (`gemini-2.0-flash`), mainly because it has a real free tier — anyone cloning this should be able to run it without a paid API key. If you'd rather use Claude:
 
@@ -82,13 +97,33 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 Both providers go through the same grounding constraints, citation format, and response schema — enforced in code, see [`docs/rag-architecture.md`](docs/rag-architecture.md#provider-abstraction-gemini-by-default).
 
-## Tests
+### Auth & row-level ownership
+
+Every job-scoped route (`/api/status`, `/api/job/.../meta`, `/api/summary`, `/api/ask`, `/api/keyframe`) requires an identity and checks that the caller actually owns the `job_id` they're requesting — a different caller gets `404`, not `403`, so a guessed/observed job UUID can't be used to confirm whether a job exists.
+
+Two modes, set via `AUTH_MODE`:
+
+```bash
+# Default — every caller gets a stable identity derived from their IP.
+# This is NOT a real credential (an IP is not a secret and is trivially
+# shared/spoofed); it exists so a single-user/demo deployment still gets
+# job isolation without requiring key setup.
+AUTH_MODE=none
+
+# Recommended for anything beyond local/demo use.
+AUTH_MODE=api_key
+API_KEY_HASHES=<sha256-hex-of-your-key>,<sha256-hex-of-another-key>
+```
+
+`AUTH_MODE=jwt` is deliberately not implemented — it returns `501`, not a silently-accepted token. A previous version of this code had a stub that accepted any bearer token starting with `"dev."` with zero signature verification; that was a real vulnerability (found in a security audit, fixed by removing the stub entirely rather than leaving it in place "for now"). Real JWT support needs a configured JWKS source from an actual identity provider, which this project doesn't yet integrate.
+
+## Run tests
 
 ```bash
 pytest tests/ -v
 ```
 
-18 unit tests — chunker, all three eval metrics, rate limiter, cache, circuit breaker state transitions.
+27 unit tests — chunker, eval metrics, rate limiter, cache, circuit breaker state transitions, auth/ownership regression tests.
 
 ## Eval suite
 
@@ -116,7 +151,7 @@ Writes to `eval/results/summary.json`. Hasn't been run against a live deployment
 | `GET` | `/api/keyframe/{job_id}/{ts}` | Nearest keyframe image to a timestamp |
 | `GET` | `/api/health` | Liveness probe |
 | `GET` | `/api/ready` | Readiness probe (Whisper/embedder/ChromaDB/API key) |
-| `GET` | `/api/metrics` | Prometheus-format counters |
+| `GET` | `/api/metrics` | Prometheus-format counters (admin only) |
 
 Interactive docs at `/api/docs` once it's running.
 
@@ -136,19 +171,24 @@ Interactive docs at `/api/docs` once it's running.
 | `CHUNK_OVERLAP_SEC` | `5` | Overlap between adjacent chunks |
 | `KEYFRAME_THRESHOLD` | `0.3` | Bhattacharyya distance threshold for scene-change detection |
 | `JOB_TTL_HOURS` | `2` | In-memory job metadata lifetime |
-| `AUTH_MODE` | `none` | `none` / `api_key` / `jwt` — defined, not enforced by any route yet |
-| `STORAGE_BACKEND` | `local` | `local` / `s3` — pipeline currently just writes to local disk |
+| `AUTH_MODE` | `none` | `none` / `api_key`. **Live and enforced** on every job-scoped route — see [Auth & row-level ownership](#auth--row-level-ownership). `jwt` deliberately returns 501 (not implemented) rather than accepting an unverified token |
+| `API_KEY_HASHES` | — | Comma-separated SHA-256 hashes, required if `AUTH_MODE=api_key`. Generate: `python -c "import hashlib; print(hashlib.sha256(b'mykey').hexdigest())"` |
+| `STORAGE_BACKEND` | `local` | `local` / `s3` — pipeline currently writes directly to local disk |
 | `CACHE_BACKEND` | `memory` | `memory` / `redis` — defined, not called from any router yet |
 | `SENTRY_DSN` | — | Optional; enables error tracking if set |
 | `APP_ENV` | `development` | `development` / `production` |
 
 ## Known gaps
 
-- ChromaDB collections don't get cleaned up on job-TTL expiry. Job metadata is purged after `JOB_TTL_HOURS`, but the vector collection itself is orphaned, not deleted. ([details](docs/vector-database-workflow.md#cleanup-tied-to-job-ttl-not-automatic))
-- Circuit breakers, caching, and auth exist in code but aren't wired into the live request path. ([breakdown](docs/infrastructure-architecture.md#what-s-implemented-but-not-currently-wired-into-the-live-request-path))
-- No retry/fallback if Whisper produces a low-confidence transcript on `tiny`/`base`.
-- No retrieval-quality metric (precision@k) in eval — only end-to-end answer quality.
-- The Terraform config is a design, not a verified deployment — never applied against a live account.
+- **ChromaDB collections aren't cleaned up on job-TTL expiry.** Job *metadata* is purged after `JOB_TTL_HOURS`, but the corresponding vector collection is currently orphaned, not deleted — see [`docs/vector-database-workflow.md`](docs/vector-database-workflow.md#cleanup-tied-to-job-ttl-not-automatic).
+- **Circuit breakers and caching are implemented but not wired into the live request path.** (Auth *is* wired in as of this version — see [Auth & row-level ownership](#auth--row-level-ownership).) Full breakdown in [`docs/infrastructure-architecture.md`](docs/infrastructure-architecture.md#what-s-implemented-but-not-currently-wired-into-the-live-request-path).
+- **Path traversal in `media.py`/`process.py` is not yet fixed.** `job_id` and uploaded `filename` aren't validated before being used in filesystem paths. Tracked as a queued fix; the ownership check added in this version closes who-can-reach-a-job, not what-a-job-id-string-can-do once you're allowed to ask for it.
+- **SSRF in the URL-download path is not yet fixed.** User-supplied URLs go to `yt-dlp` with no host/scheme allowlist — a request could target an internal-network address.
+- **No retry/fallback if Whisper produces a low-confidence transcript** on the `tiny`/`base` models.
+- **No retrieval-quality metric** in the eval suite (e.g. precision@k) — only end-to-end answer quality is measured.
+- **The Terraform configuration is a design, not a verified deployment** — it has not been applied against a live account as part of this repo's history.
+- **No security headers on the actual Render deployment.** `infra/nginx/security_headers.conf` exists and is correctly wired into `nginx.conf`, but the documented Render deploy path (`render.yaml` → `Dockerfile` → bare `uvicorn`) never runs nginx, so the headers aren't present in the primary deployment target as shipped.
+- **Container runs as root, no digest pin on the base image.** `Dockerfile` has no `USER` directive and `FROM python:3.11-slim` uses a mutable tag, not a SHA-pinned digest.
 
 ## License
 

@@ -9,6 +9,7 @@ from backend.models import JobStatus, StructuredSummary
 @dataclass
 class JobState:
     job_id: str
+    owner_id: str  # Identity.id of the caller who created this job — see auth.py
     stage: str = "queued"
     progress: float = 0.0
     message: str = "Waiting in queue"
@@ -35,10 +36,10 @@ class JobStore:
         self._lock = asyncio.Lock()
         self._ttl = timedelta(hours=ttl_hours)
 
-    async def create(self, job_id: str, youtube_url: Optional[str] = None) -> JobState:
+    async def create(self, job_id: str, owner_id: str, youtube_url: Optional[str] = None) -> JobState:
         async with self._lock:
             self._purge_expired()
-            state = JobState(job_id=job_id, youtube_url=youtube_url)
+            state = JobState(job_id=job_id, owner_id=owner_id, youtube_url=youtube_url)
             self._store[job_id] = state
             return state
 

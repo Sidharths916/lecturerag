@@ -17,8 +17,9 @@ import asyncio
 from enum import Enum
 from typing import Callable, Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse, PlainTextResponse
+from backend.services.auth import get_identity, Identity
 
 router = APIRouter()
 
@@ -89,12 +90,20 @@ async def readiness():
 # ── Internal metrics (Prometheus text format) ─────────────────────────────────
 
 @router.get("/metrics")
-async def metrics():
+async def metrics(identity: Identity = Depends(get_identity)):
     """
     Exposes internal counters in Prometheus text format.
     Scrape with Prometheus or Grafana Agent.
-    Protect this endpoint in nginx (internal-only or basic auth).
+
+    Gated to role == "admin". As of this version, nothing in the codebase
+    grants admin role (see backend/services/auth.py) — every identity is
+    "user". That means this endpoint is currently unreachable by design
+    until an explicit admin-provisioning path exists, rather than reachable
+    by anyone, which was the previous behavior despite the docstring here
+    claiming it should be protected.
     """
+    if identity.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required.")
     from backend.services.observability import _counters
     lines = ["# LectureRAG internal metrics"]
     for name, value in _counters.items():
